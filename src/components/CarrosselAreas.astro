@@ -1,0 +1,131 @@
+---
+// Carrossel das áreas de atuação.
+// - Avança sozinho a cada INTERVALO ms, um cartão por vez, e volta ao início no fim.
+// - Pausa enquanto o mouse está sobre ele, enquanto o dedo está na tela, com foco do teclado,
+//   com a aba oculta, fora da tela e com o botão de pausa (WCAG 2.2.2).
+// - Com prefers-reduced-motion, começa pausado.
+// - Sem JavaScript, continua sendo uma lista com rolagem horizontal (scroll-snap).
+import Icone from './Icone.astro';
+import { areas } from '../data/site';
+---
+<div class="carrossel" role="region" aria-roledescription="carrossel" aria-label="Áreas de atuação" data-carrossel>
+  <div class="carrossel__controles">
+    <button type="button" class="carrossel__btn" data-anterior aria-label="Área anterior">
+      <Icone nome="seta" tamanho={20} class="girar" />
+    </button>
+    <button type="button" class="carrossel__btn" data-pausa aria-label="Pausar a passagem automática" aria-pressed="false">
+      <Icone nome="pausa" tamanho={20} class="ico-pausa" />
+      <Icone nome="play" tamanho={20} class="ico-play" />
+    </button>
+    <button type="button" class="carrossel__btn" data-proximo aria-label="Próxima área">
+      <Icone nome="seta" tamanho={20} />
+    </button>
+  </div>
+
+  <ul class="carrossel__trilha" data-trilha tabindex="0" aria-label="Lista de áreas; use as setas do teclado para navegar">
+    {areas.map((a, i) => (
+      <li class="cartao carrossel__item" aria-roledescription="slide" aria-label={`${i + 1} de ${areas.length}: ${a.nome}`}>
+        <span class="cartao__icone"><Icone nome={a.icone} tamanho={30} /></span>
+        <h3>{a.nome}</h3>
+        <p>{a.descricao}</p>
+      </li>
+    ))}
+  </ul>
+
+  <div class="carrossel__pontos" data-pontos>
+    {areas.map((a, i) => (
+      <button type="button" class="carrossel__ponto" aria-label={`Ir para ${a.nome}`} data-ir={i}></button>
+    ))}
+  </div>
+</div>
+
+<script>
+  const INTERVALO = 3500;   // tempo entre passagens
+  const RETOMAR = 2500;     // espera depois que o dedo sai da tela
+
+  document.querySelectorAll<HTMLElement>('[data-carrossel]').forEach((raiz) => {
+    const trilha = raiz.querySelector<HTMLElement>('[data-trilha]')!;
+    const itens = [...trilha.children] as HTMLElement[];
+    const pontos = [...raiz.querySelectorAll<HTMLButtonElement>('[data-ir]')];
+    const btnPausa = raiz.querySelector<HTMLButtonElement>('[data-pausa]')!;
+    const motivos = new Set<string>();   // por que está pausado agora
+    let timer: number | undefined;
+    let timerToque: number | undefined;
+
+    raiz.classList.add('carrossel--js');
+
+    const passo = () => {
+      const [a, b] = itens;
+      return b ? b.offsetLeft - a.offsetLeft : trilha.clientWidth;
+    };
+    const indiceAtual = () => Math.round(trilha.scrollLeft / passo());
+    const noFim = () => trilha.scrollLeft + trilha.clientWidth >= trilha.scrollWidth - 4;
+
+    const irPara = (i: number) => {
+      const max = itens.length - 1;
+      const alvo = Math.max(0, Math.min(i, max));
+      trilha.scrollTo({ left: itens[alvo].offsetLeft - itens[0].offsetLeft, behavior: 'smooth' });
+    };
+    const proximo = () => (noFim() ? irPara(0) : irPara(indiceAtual() + 1));
+    const anterior = () => (trilha.scrollLeft <= 4 ? irPara(itens.length - 1) : irPara(indiceAtual() - 1));
+
+    const parar = () => { window.clearInterval(timer); timer = undefined; };
+    const atualizar = () => {
+      raiz.dataset.pausado = String(motivos.size > 0);
+      if (motivos.size) parar();
+      else if (!timer) timer = window.setInterval(proximo, INTERVALO);
+    };
+    const pausar = (m: string) => { motivos.add(m); atualizar(); };
+    const retomar = (m: string) => { motivos.delete(m); atualizar(); };
+    const reiniciar = () => { parar(); atualizar(); };   // recomeça a contagem após ação do usuário
+
+    // Indicadores (pontos) acompanham a rolagem
+    let raf = 0;
+    trilha.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const ativo = noFim() ? itens.length - 1 : indiceAtual();
+        pontos.forEach((p, i) => p.setAttribute('aria-current', String(i === ativo)));
+      });
+    }, { passive: true });
+    pontos[0]?.setAttribute('aria-current', 'true');
+
+    // Controles
+    raiz.querySelector('[data-proximo]')!.addEventListener('click', () => { proximo(); reiniciar(); });
+    raiz.querySelector('[data-anterior]')!.addEventListener('click', () => { anterior(); reiniciar(); });
+    pontos.forEach((p) => p.addEventListener('click', () => { irPara(Number(p.dataset.ir)); reiniciar(); }));
+    const definirPausaUsuario = (pausado: boolean) => {
+      btnPausa.setAttribute('aria-pressed', String(pausado));
+      btnPausa.setAttribute('aria-label', pausado ? 'Retomar a passagem automática' : 'Pausar a passagem automática');
+      pausado ? pausar('usuario') : retomar('usuario');
+    };
+    btnPausa.addEventListener('click', () => definirPausaUsuario(btnPausa.getAttribute('aria-pressed') !== 'true'));
+
+    // Mouse sobre o carrossel
+    raiz.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pausar('mouse'); });
+    raiz.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') retomar('mouse'); });
+
+    // Dedo na tela (touch events seguem ativos durante o arraste, ao contrário de pointer events)
+    raiz.addEventListener('touchstart', () => { window.clearTimeout(timerToque); pausar('toque'); }, { passive: true });
+    const soltar = () => { window.clearTimeout(timerToque); timerToque = window.setTimeout(() => retomar('toque'), RETOMAR); };
+    raiz.addEventListener('touchend', soltar, { passive: true });
+    raiz.addEventListener('touchcancel', soltar, { passive: true });
+
+    // Foco do teclado dentro do carrossel (toque/clique também dão foco, mas não contam aqui)
+    raiz.addEventListener('focusin', (e) => { if ((e.target as Element).matches(':focus-visible')) pausar('foco'); });
+    raiz.addEventListener('focusout', (e) => { if (!raiz.contains(e.relatedTarget as Node)) retomar('foco'); });
+
+    // Aba oculta e carrossel fora da tela
+    document.addEventListener('visibilitychange', () => (document.hidden ? pausar('aba') : retomar('aba')));
+    new IntersectionObserver(([e]) => (e.isIntersecting ? retomar('tela') : pausar('tela')), { threshold: 0.4 }).observe(raiz);
+
+    // Teclado: setas quando a trilha tem foco
+    trilha.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); proximo(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); anterior(); }
+    });
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) definirPausaUsuario(true);
+    else atualizar();
+  });
+</script>

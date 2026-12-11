@@ -1,9 +1,17 @@
 ---
-import { Picture } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Marca from '../components/Marca.astro';
 import Icone from '../components/Icone.astro';
-import foto from '../assets/advogado.jpg';
+import Fundo from '../components/Fundo.astro';
+import CarrosselAreas from '../components/CarrosselAreas.astro';
+import foto from '../assets/advogado.png';
+import fundoEscritorio from '../assets/fundos/escritorio.jpg';
+import fundoFormacao from '../assets/fundos/formacao.jpg';
+import fundoAreas from '../assets/fundos/areas.jpg';
+import fundoCorrespondente from '../assets/fundos/correspondente.jpg';
+import fundoDuvidas from '../assets/fundos/duvidas.jpg';
+import fundoContato from '../assets/fundos/contato.jpg';
 import {
   escritorio, linkWhatsApp, areas, servicosCorrespondente, formacao, faq,
 } from '../data/site';
@@ -55,14 +63,16 @@ const msgCorrespondente =
         <p class="hero__atendimento">{escritorio.atendimento}</p>
       </div>
       <div class="hero__foto">
-        <Picture src={foto} formats={['webp']} widths={[320, 388]} sizes="(min-width: 900px) 388px, 70vw"
-          alt="Advogado da Caetano Advocacia, de terno escuro e gravata vermelha" loading="eager" fetchpriority="high" />
+        <Image src={foto} format="webp" widths={[260, 360, 440, 604]} sizes="(min-width: 900px) 440px, 260px"
+          alt="Retrato do advogado da Caetano Advocacia, de terno e gravata, em um escritório com livros"
+          loading="eager" fetchpriority="high" />
       </div>
     </div>
   </section>
 
   <!-- 2. Escritório e advogado -->
-  <section id="escritorio" class="secao secao--alt" aria-labelledby="escritorio-titulo">
+  <section id="escritorio" class="secao secao--fundo secao--alt" aria-labelledby="escritorio-titulo">
+    <Fundo src={fundoEscritorio} posicao="center" />
     <div class="container estreito">
       <p class="sobretitulo">O escritório</p>
       <h2 id="escritorio-titulo">Escritório e advogado</h2>
@@ -78,7 +88,8 @@ const msgCorrespondente =
   </section>
 
   <!-- 3. Formação -->
-  <section id="formacao" class="secao" aria-labelledby="formacao-titulo">
+  <section id="formacao" class="secao secao--fundo" aria-labelledby="formacao-titulo">
+    <Fundo src={fundoFormacao} posicao="center 40%" />
     <div class="container estreito">
       <p class="sobretitulo">Trajetória</p>
       <h2 id="formacao-titulo">Formação</h2>
@@ -94,24 +105,18 @@ const msgCorrespondente =
   </section>
 
   <!-- 4. Áreas de atuação -->
-  <section id="areas" class="secao secao--alt" aria-labelledby="areas-titulo">
+  <section id="areas" class="secao secao--fundo secao--alt" aria-labelledby="areas-titulo">
+    <Fundo src={fundoAreas} posicao="center 30%" />
     <div class="container">
       <p class="sobretitulo">Atuação</p>
       <h2 id="areas-titulo">Áreas de atuação</h2>
-      <ul class="areas">
-        {areas.map((a) => (
-          <li class="cartao">
-            <span class="cartao__icone"><Icone nome={a.icone} tamanho={30} /></span>
-            <h3>{a.nome}</h3>
-            <p>{a.descricao}</p>
-          </li>
-        ))}
-      </ul>
+      <CarrosselAreas />
     </div>
   </section>
 
   <!-- 5. Correspondente jurídico -->
-  <section id="correspondente" class="secao" aria-labelledby="corr-titulo">
+  <section id="correspondente" class="secao secao--fundo" aria-labelledby="corr-titulo">
+    <Fundo src={fundoCorrespondente} posicao="center" />
     <div class="container corr">
       <div class="corr__intro">
         <p class="sobretitulo">Para escritórios</p>
@@ -130,7 +135,8 @@ const msgCorrespondente =
   </section>
 
   <!-- 6. Dúvidas frequentes -->
-  <section id="duvidas" class="secao secao--alt" aria-labelledby="duvidas-titulo">
+  <section id="duvidas" class="secao secao--fundo secao--alt" aria-labelledby="duvidas-titulo">
+    <Fundo src={fundoDuvidas} posicao="center" />
     <div class="container estreito">
       <p class="sobretitulo">Informações</p>
       <h2 id="duvidas-titulo">Dúvidas frequentes</h2>
@@ -149,7 +155,8 @@ const msgCorrespondente =
   </section>
 
   <!-- 7. Contato -->
-  <section id="contato" class="secao" aria-labelledby="contato-titulo">
+  <section id="contato" class="secao secao--fundo" aria-labelledby="contato-titulo">
+    <Fundo src={fundoContato} posicao="center 40%" />
     <div class="container contato">
       <div class="contato__info">
         <p class="sobretitulo">Fale com o escritório</p>

@@ -32,12 +32,32 @@ async function monograma() {
   return png;
 }
 
-// 2) Foto do advogado recortada do cartaz (lado direito, sem os textos sobrepostos).
+// 2) Foto do advogado: retrato circular (com o anel dourado) e cantos transparentes.
+//    Anel detectado em .docs/foto do adv.jpg: centro (316, 306), raio externo ~301 px.
+const FOTO = { src: '.docs/foto do adv.jpg', cx: 316, cy: 306, r: 300 };
 async function foto() {
-  await sharp(SRC_CARTAZ)
-    .extract({ left: 466, top: 62, width: 388, height: 736 })
-    .jpeg({ quality: 95 })
-    .toFile('src/assets/advogado.jpg');
+  const { cx, cy, r } = FOTO;
+  const d = r * 2;
+  const mask = Buffer.from(`<svg width="${d}" height="${d}"><circle cx="${r}" cy="${r}" r="${r - 0.5}" fill="#fff"/></svg>`);
+  await sharp(FOTO.src)
+    .extend({ top: 10, bottom: 10, left: 10, right: 10, background: '#0b1422' })
+    .extract({ left: cx - r + 10, top: cy - r + 10, width: d, height: d })
+    .composite([{ input: mask, blend: 'dest-in' }])
+    .png()
+    .toFile('src/assets/advogado.png');
+}
+
+// 3b) Imagens de fundo das seções (origem e licença em .docs/fundos/CREDITOS.md).
+//     Dessaturadas e escurecidas: ficam atrás de uma camada verde, só como textura.
+async function fundos() {
+  const fs = await import('node:fs');
+  for (const f of fs.readdirSync('.docs/fundos').filter((n) => n.endsWith('.jpg'))) {
+    await sharp(`.docs/fundos/${f}`)
+      .resize({ width: 1920, withoutEnlargement: true })
+      .modulate({ saturation: 0.55, brightness: 0.85 })
+      .jpeg({ quality: 82, mozjpeg: true })
+      .toFile(`src/assets/fundos/${f}`);
+  }
 }
 
 // 3) Ícones do site (favicon / apple-touch) e imagem Open Graph.
@@ -54,7 +74,7 @@ async function icones(mono) {
   await (await square(48, 0.06)).toFile('public/favicon-48.png');
 
   const m = await sharp(mono).resize(300).toBuffer();
-  const f = await sharp('src/assets/advogado.jpg').resize({ height: 630 }).toBuffer();
+  const f = await sharp('src/assets/advogado.png').resize(470).toBuffer();
   const svgText = Buffer.from(`<svg width="700" height="630" xmlns="http://www.w3.org/2000/svg">
     <text x="60" y="430" font-family="Georgia, serif" font-size="78" fill="#F1E8CC" letter-spacing="6">CAETANO</text>
     <text x="64" y="490" font-family="Georgia, serif" font-size="34" fill="#E7C67B" letter-spacing="14">ADVOCACIA</text>
@@ -62,8 +82,7 @@ async function icones(mono) {
   </svg>`);
   await sharp({ create: { width: 1200, height: 630, channels: 3, background: BG } })
     .composite([
-      { input: f, left: 1200 - 330, top: 0 },
-      { input: Buffer.from(`<svg width="140" height="630" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"><stop offset="0" stop-color="#04140A"/><stop offset="1" stop-color="#04140A" stop-opacity="0"/></linearGradient></defs><rect width="140" height="630" fill="url(#g)"/></svg>`), left: 1200 - 330, top: 0 },
+      { input: f, left: 1200 - 470 - 70, top: 80 },
       { input: m, left: 60, top: 70 },
       { input: svgText, left: 0, top: 0 },
     ])
@@ -73,5 +92,6 @@ async function icones(mono) {
 
 const mono = await monograma();
 await foto();
+await fundos();
 await icones(mono);
 console.log('Imagens geradas.');

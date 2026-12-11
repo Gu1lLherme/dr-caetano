@@ -10,7 +10,7 @@ Site estático (Astro) de página única + política de privacidade. Especifica�
 | `npm run dev`     | Servidor local em `http://localhost:4321`         |
 | `npm run build`   | Gera o site estático em `dist/`                   |
 | `npm run preview` | Serve o `dist/` localmente                        |
-| `npm run images`  | Regera monograma, foto, ícones e imagem Open Graph a partir de `.docs/` |
+| `npm run images`  | Regera monograma, foto, fundos, ícones e imagem Open Graph a partir de `.docs/` |
 
 ## Onde editar
 
@@ -22,3 +22,8 @@ Site estático (Astro) de página única + política de privacidade. Especifica�
 ## Deploy
 
 Vercel, com deploy automático a partir do branch `main` (preset Astro, saída `dist/`). `vercel.json` ativa URLs sem `.html` e cabeçalhos de cache/segurança.
+
+## Imagens
+
+- Retrato do advogado: `.docs/foto do adv.jpg`, recortado em círculo por `npm run images`.
+- Fundos das seções: `.docs/fundos/`, imagens em domínio público ou CC0 do Wikimedia Commons. Origem e licença de cada uma em `.docs/fundos/CREDITOS.md`.

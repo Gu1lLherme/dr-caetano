@@ -1,0 +1,12 @@
+---
+// Imagem de fundo decorativa de uma seção: carregamento preguiçoso, WebP responsivo,
+// coberta por uma camada escura (ver .secao__fundo em global.css).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; posicao?: string }
+const { src, posicao = 'center' } = Astro.props;
+---
+<div class="secao__fundo" aria-hidden="true">
+  <Image src={src} alt="" widths={[640, 1024, 1440, 1920]} sizes="100vw" format="webp" quality={55}
+    loading="lazy" decoding="async" style={`object-position: ${posicao}`} />
+</div>
