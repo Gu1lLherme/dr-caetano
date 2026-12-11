@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { escritorio, linkWhatsApp } from '../data/site';
+const atualizacao = '11 de dezembro de 2026';
+---
+<Base title="Política de privacidade | Caetano Advocacia"
+  description="Como a Caetano Advocacia trata dados pessoais neste site, conforme a Lei Geral de Proteção de Dados (LGPD).">
+  <article class="secao documento">
+    <div class="container estreito">
+      <p class="sobretitulo">LGPD</p>
+      <h1>Política de privacidade</h1>
+      <p class="documento__data">Última atualização: {atualizacao}</p>
+
+      <h2>1. Quem somos</h2>
+      <p>Este site pertence à {escritorio.nome} ({escritorio.oab}), com atuação em {escritorio.cidade}, responsável pelo tratamento dos dados pessoais descritos nesta política, nos termos da Lei nº 13.709/2018 (LGPD).</p>
+
+      <h2>2. Dados que coletamos</h2>
+      <p>Este site <strong>não coleta nem armazena dados pessoais</strong>. Não há cadastro, área de login nem banco de dados.</p>
+      <p>O formulário de contato funciona apenas no seu navegador: ao clicar em “Enviar pelo WhatsApp”, o nome, o assunto e a mensagem que você digitou são reunidos em um texto e abertos no aplicativo ou site do WhatsApp. Nenhuma informação é enviada a um servidor deste site. A mensagem só chega ao escritório se você decidir enviá-la pelo WhatsApp.</p>
+
+      <h2>3. Conversas pelo WhatsApp e Instagram</h2>
+      <p>Quando você entra em contato pelo WhatsApp ou pelo Instagram, as informações que você compartilha são usadas exclusivamente para responder ao seu contato e, se for o caso, prestar o serviço jurídico solicitado. Essas plataformas são operadas por terceiros e têm suas próprias políticas de privacidade.</p>
+      <p>Informações recebidas no contexto de um atendimento são protegidas pelo sigilo profissional previsto no Estatuto da Advocacia (Lei nº 8.906/1994).</p>
+
+      <h2>4. Cookies e ferramentas de análise</h2>
+      <p>Este site não usa cookies de rastreamento, publicidade ou ferramentas de análise de acessos. Por isso, não exibe aviso de cookies. O escritório utiliza apenas o Google Search Console, que fornece dados agregados sobre a presença do site nas buscas do Google, sem identificar visitantes.</p>
+      <p>A hospedagem (Vercel) pode registrar dados técnicos de acesso, como endereço IP, para fins de segurança e funcionamento, conforme a política de privacidade do provedor.</p>
+
+      <h2>5. Seus direitos</h2>
+      <p>Você pode, a qualquer momento, solicitar confirmação de tratamento, acesso, correção ou eliminação de dados pessoais que tenha compartilhado com o escritório, além dos demais direitos previstos no art. 18 da LGPD, ressalvadas as hipóteses de guarda obrigatória previstas em lei.</p>
+
+      <h2>6. Contato</h2>
+      <p>Para dúvidas sobre esta política ou sobre seus dados, fale com o escritório pelo WhatsApp <a href={linkWhatsApp('Olá! Tenho uma dúvida sobre a política de privacidade do site.')} target="_blank" rel="noopener">{escritorio.whatsappExibicao}</a>{escritorio.email && <> ou pelo e-mail <a href={`mailto:${escritorio.email}`}>{escritorio.email}</a></>}.</p>
+
+      <h2>7. Alterações</h2>
+      <p>Esta política pode ser atualizada. A data da última atualização aparece no início desta página.</p>
+
+      <p><a class="botao botao--secundario" href="/">Voltar ao início</a></p>
+    </div>
+  </article>
+</Base>

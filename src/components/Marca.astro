@@ -1,0 +1,16 @@
+---
+// Marca do escritório: monograma (recortado do logo) + nome em texto, com a OAB correta.
+import { Image } from 'astro:assets';
+import monograma from '../assets/monograma.png';
+import { escritorio } from '../data/site';
+interface Props { tamanho?: 'p' | 'g'; oab?: boolean }
+const { tamanho = 'p', oab = false } = Astro.props;
+---
+<span class:list={['marca', `marca--${tamanho}`]}>
+  <Image src={monograma} alt="" width={tamanho === 'g' ? 120 : 44} densities={[1, 2]} format="webp" loading="eager" class="marca__mono" />
+  <span class="marca__texto">
+    <span class="marca__nome">Caetano</span>
+    <span class="marca__sub">Advocacia</span>
+    {oab && <span class="marca__oab">{escritorio.oab}</span>}
+  </span>
+</span>

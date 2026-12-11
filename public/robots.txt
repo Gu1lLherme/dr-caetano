@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://caetano-advocacia.vercel.app/sitemap-index.xml

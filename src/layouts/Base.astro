@@ -1,0 +1,115 @@
+---
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '../styles/global.css';
+import Marca from '../components/Marca.astro';
+import Icone from '../components/Icone.astro';
+import { escritorio, linkWhatsApp } from '../data/site';
+
+interface Props { title: string; description: string; schema?: object; home?: boolean }
+const { title, description, schema, home = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'), Astro.site);
+const og = new URL('/og-image.jpg', Astro.site);
+const ancora = (id: string) => (home ? `#${id}` : `/#${id}`);
+const nav = [
+  ['escritorio', 'Escritório'],
+  ['areas', 'Áreas de atuação'],
+  ['correspondente', 'Correspondente'],
+  ['duvidas', 'Dúvidas'],
+  ['contato', 'Contato'],
+];
+---
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#04140A" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content={escritorio.nome} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="container topo__inner">
+      <a href={home ? '#inicio' : '/'} class="topo__marca" aria-label={`${escritorio.nome}, início`}>
+        <Marca />
+      </a>
+      <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu-principal">
+        <Icone nome="menu" tamanho={26} class="ico-abrir" />
+        <Icone nome="fechar" tamanho={26} class="ico-fechar" />
+        <span class="sr-only">Menu</span>
+      </button>
+      <nav id="menu-principal" class="topo__nav" aria-label="Principal">
+        <ul>
+          {nav.map(([id, rotulo]) => <li><a href={ancora(id)}>{rotulo}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <slot />
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape__inner">
+      <div class="rodape__marca">
+        <Marca oab />
+        <p class="rodape__cidade">{escritorio.cidade} · {escritorio.atendimento}</p>
+      </div>
+      <nav aria-label="Rodapé">
+        <ul class="rodape__links">
+          {nav.map(([id, rotulo]) => <li><a href={ancora(id)}>{rotulo}</a></li>)}
+          <li><a href="/politica-de-privacidade">Política de privacidade</a></li>
+        </ul>
+      </nav>
+      <ul class="rodape__contato">
+        <li><a href={linkWhatsApp()} target="_blank" rel="noopener"><Icone nome="whatsapp" tamanho={18} /> {escritorio.whatsappExibicao}</a></li>
+        <li><a href={`https://instagram.com/${escritorio.instagram}`} target="_blank" rel="noopener"><Icone nome="instagram" tamanho={18} /> @{escritorio.instagram}</a></li>
+      </ul>
+    </div>
+    <div class="container rodape__legal">
+      <p>© {new Date().getFullYear()} {escritorio.nome} · {escritorio.oab}. Conteúdo de caráter informativo, conforme o Provimento 205/2021 do Conselho Federal da OAB.</p>
+    </div>
+  </footer>
+
+  <a class="wa-fixo" href={linkWhatsApp()} target="_blank" rel="noopener" aria-label="Conversar pelo WhatsApp">
+    <Icone nome="whatsapp" tamanho={30} />
+  </a>
+
+  <script>
+    const btn = document.querySelector<HTMLButtonElement>('.topo__menu');
+    const nav = document.getElementById('menu-principal');
+    if (btn && nav) {
+      const set = (open: boolean) => {
+        btn.setAttribute('aria-expanded', String(open));
+        document.body.classList.toggle('menu-aberto', open);
+      };
+      btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+      nav.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) set(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    }
+  </script>
+</body>
+</html>

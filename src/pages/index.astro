@@ -1,0 +1,224 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Marca from '../components/Marca.astro';
+import Icone from '../components/Icone.astro';
+import foto from '../assets/advogado.jpg';
+import {
+  escritorio, linkWhatsApp, areas, servicosCorrespondente, formacao, faq,
+} from '../data/site';
+
+const title = 'Advogado em Aracaju/SE | Caetano Advocacia – OAB/SE 7768';
+const description =
+  'Caetano Advocacia: advogado em Aracaju/SE com atendimento presencial e digital. Direito Previdenciário, Trabalhista, Criminal, Imobiliário, do Consumidor, Empresarial e Contratos. Correspondente jurídico.';
+
+const site = Astro.site!.toString();
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  name: escritorio.nome,
+  url: site,
+  image: new URL('/og-image.jpg', site).toString(),
+  logo: new URL('/icon-512.png', site).toString(),
+  telephone: '+55-79-98136-8475',
+  ...(escritorio.email && { email: escritorio.email }),
+  address: {
+    '@type': 'PostalAddress',
+    ...(escritorio.endereco && { streetAddress: escritorio.endereco }),
+    addressLocality: 'Aracaju',
+    addressRegion: 'SE',
+    addressCountry: 'BR',
+  },
+  areaServed: { '@type': 'City', name: 'Aracaju' },
+  knowsAbout: areas.map((a) => a.nome),
+  sameAs: [`https://instagram.com/${escritorio.instagram}`],
+};
+
+const msgCorrespondente =
+  'Olá! Sou de um escritório de advocacia e gostaria de informações sobre o serviço de correspondente jurídico em Aracaju.';
+---
+<Base title={title} description={description} schema={schema} home>
+
+  <!-- 1. Início -->
+  <section id="inicio" class="hero" aria-labelledby="hero-titulo">
+    <div class="container hero__inner">
+      <div class="hero__texto">
+        <h1 id="hero-titulo" class="hero__titulo"><Marca tamanho="g" /></h1>
+        <p class="hero__oab">{escritorio.oab} · {escritorio.cidade}</p>
+        <p class="hero__frase">{escritorio.apresentacao}</p>
+        <div class="hero__acoes">
+          <a class="botao botao--primario" href={linkWhatsApp()} target="_blank" rel="noopener">
+            <Icone nome="whatsapp" tamanho={22} /> Falar pelo WhatsApp
+          </a>
+          <a class="botao botao--secundario" href="#areas">Áreas de atuação</a>
+        </div>
+        <p class="hero__atendimento">{escritorio.atendimento}</p>
+      </div>
+      <div class="hero__foto">
+        <Picture src={foto} formats={['webp']} widths={[320, 388]} sizes="(min-width: 900px) 388px, 70vw"
+          alt="Advogado da Caetano Advocacia, de terno escuro e gravata vermelha" loading="eager" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Escritório e advogado -->
+  <section id="escritorio" class="secao secao--alt" aria-labelledby="escritorio-titulo">
+    <div class="container estreito">
+      <p class="sobretitulo">O escritório</p>
+      <h2 id="escritorio-titulo">Escritório e advogado</h2>
+      <div class="pendente" role="note">
+        <strong>Conteúdo provisório.</strong> Aguardando o texto de apresentação do advogado e, se houver, fotos do escritório.
+      </div>
+      <p>
+        A Caetano Advocacia atua em Aracaju/SE com atendimento presencial e digital, oferecendo orientação
+        jurídica a pessoas e empresas em diferentes áreas do Direito. Cada caso é analisado de forma individual,
+        com informação clara sobre caminhos, prazos e documentos necessários.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. Formação -->
+  <section id="formacao" class="secao" aria-labelledby="formacao-titulo">
+    <div class="container estreito">
+      <p class="sobretitulo">Trajetória</p>
+      <h2 id="formacao-titulo">Formação</h2>
+      {formacao.pendente && (
+        <div class="pendente" role="note"><strong>Conteúdo provisório.</strong> Aguardando a lista de formação enviada pelo cliente.</div>
+      )}
+      <ul class="formacao">
+        {formacao.itens.map((f) => (
+          <li><Icone nome="capelo" tamanho={26} /><div><strong>{f.titulo}</strong><span>{f.detalhe}</span></div></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Áreas de atuação -->
+  <section id="areas" class="secao secao--alt" aria-labelledby="areas-titulo">
+    <div class="container">
+      <p class="sobretitulo">Atuação</p>
+      <h2 id="areas-titulo">Áreas de atuação</h2>
+      <ul class="areas">
+        {areas.map((a) => (
+          <li class="cartao">
+            <span class="cartao__icone"><Icone nome={a.icone} tamanho={30} /></span>
+            <h3>{a.nome}</h3>
+            <p>{a.descricao}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Correspondente jurídico -->
+  <section id="correspondente" class="secao" aria-labelledby="corr-titulo">
+    <div class="container corr">
+      <div class="corr__intro">
+        <p class="sobretitulo">Para escritórios</p>
+        <h2 id="corr-titulo">Correspondente jurídico em Aracaju</h2>
+        <p>Apoio a escritórios de advocacia de outras cidades e estados que precisam de um correspondente em Aracaju e região.</p>
+        <a class="botao botao--primario" href={linkWhatsApp(msgCorrespondente)} target="_blank" rel="noopener">
+          <Icone nome="whatsapp" tamanho={22} /> Solicitar correspondente
+        </a>
+      </div>
+      <ul class="corr__lista">
+        {servicosCorrespondente.map((s) => (
+          <li><Icone nome="check" tamanho={22} /><div><strong>{s.nome}</strong><span>{s.descricao}</span></div></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. Dúvidas frequentes -->
+  <section id="duvidas" class="secao secao--alt" aria-labelledby="duvidas-titulo">
+    <div class="container estreito">
+      <p class="sobretitulo">Informações</p>
+      <h2 id="duvidas-titulo">Dúvidas frequentes</h2>
+      {faq.pendente && (
+        <div class="pendente" role="note"><strong>Conteúdo provisório.</strong> Sugestões de perguntas, a substituir ou aprovar pelo cliente.</div>
+      )}
+      <div class="faq">
+        {faq.itens.map((q) => (
+          <details>
+            <summary>{q.p}</summary>
+            <p>{q.r}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Contato -->
+  <section id="contato" class="secao" aria-labelledby="contato-titulo">
+    <div class="container contato">
+      <div class="contato__info">
+        <p class="sobretitulo">Fale com o escritório</p>
+        <h2 id="contato-titulo">Contato</h2>
+        <ul class="contato__lista">
+          <li><Icone nome="whatsapp" /><a href={linkWhatsApp()} target="_blank" rel="noopener">{escritorio.whatsappExibicao}</a></li>
+          <li><Icone nome="instagram" /><a href={`https://instagram.com/${escritorio.instagram}`} target="_blank" rel="noopener">@{escritorio.instagram}</a></li>
+          <li><Icone nome="local" />
+            {escritorio.endereco
+              ? <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(escritorio.endereco)}`} target="_blank" rel="noopener">{escritorio.endereco}</a>
+              : <span>{escritorio.cidade} <em class="pendente-inline">(endereço a informar)</em></span>}
+          </li>
+          <li><Icone nome="relogio" /><span>{escritorio.horario || <em class="pendente-inline">Horário de atendimento a informar</em>}</span></li>
+          {escritorio.email && <li><Icone nome="email" /><a href={`mailto:${escritorio.email}`}>{escritorio.email}</a></li>}
+        </ul>
+      </div>
+
+      <form class="form" id="form-contato" novalidate aria-describedby="form-aviso">
+        <h3>Envie uma mensagem</h3>
+        <div class="campo">
+          <label for="f-nome">Nome</label>
+          <input id="f-nome" name="nome" type="text" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="f-nome-erro" />
+          <p class="erro" id="f-nome-erro" hidden>Informe seu nome.</p>
+        </div>
+        <div class="campo">
+          <label for="f-assunto">Assunto</label>
+          <select id="f-assunto" name="assunto" required aria-describedby="f-assunto-erro">
+            <option value="">Selecione</option>
+            {areas.map((a) => <option>{a.nome}</option>)}
+            <option>Correspondente jurídico</option>
+            <option>Outro assunto</option>
+          </select>
+          <p class="erro" id="f-assunto-erro" hidden>Selecione um assunto.</p>
+        </div>
+        <div class="campo">
+          <label for="f-mensagem">Mensagem</label>
+          <textarea id="f-mensagem" name="mensagem" rows="5" required minlength="10" maxlength="1000" aria-describedby="f-mensagem-erro"></textarea>
+          <p class="erro" id="f-mensagem-erro" hidden>Escreva sua mensagem (mínimo de 10 caracteres).</p>
+        </div>
+        <p class="form__aviso" id="form-aviso">
+          Seus dados não são enviados a este site nem armazenados: ao clicar no botão, a mensagem é aberta no WhatsApp
+          para que você mesmo a envie. Saiba mais na <a href="/politica-de-privacidade">política de privacidade</a>.
+        </p>
+        <button class="botao botao--primario" type="submit"><Icone nome="whatsapp" tamanho={22} /> Enviar pelo WhatsApp</button>
+      </form>
+    </div>
+  </section>
+
+  <script define:vars={{ numero: escritorio.whatsapp }}>
+    const form = document.getElementById('form-contato');
+    const campos = ['nome', 'assunto', 'mensagem'];
+    const valido = (el) => {
+      const v = el.value.trim();
+      const ok = v.length > 0 && (!el.minLength || el.minLength < 0 || v.length >= el.minLength);
+      el.setAttribute('aria-invalid', String(!ok));
+      document.getElementById(`${el.id}-erro`).hidden = ok;
+      return ok;
+    };
+    campos.forEach((n) => form.elements[n].addEventListener('blur', (e) => valido(e.target)));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const els = campos.map((n) => form.elements[n]);
+      const invalidos = els.filter((el) => !valido(el));
+      if (invalidos.length) { invalidos[0].focus(); return; }
+      const [nome, assunto, mensagem] = els.map((el) => el.value.trim());
+      const texto = `Olá! Meu nome é ${nome}.\nAssunto: ${assunto}\n\n${mensagem}`;
+      const url = `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+      const janela = window.open(url, '_blank');
+      if (janela) janela.opener = null; else window.location.href = url;
+    });
+  </script>
+</Base>
